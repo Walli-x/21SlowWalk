@@ -1,0 +1,112 @@
+/* 一整張直式的剪紙：上方是海紙，其餘留給沙灘和螃蟹；按鈕是貼在海上的紙籤 */
+:root{--desk:#CDBD97;--paper:#F4EDDB;--text:#5A4726;--crab:#B5482F;--btn:#AE432B;--grain:none;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--around,var(--desk)) var(--grain) 0 0/320px;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font:500 17px/1.4 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--text)}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;margin:0 auto;width:min(100%,62vh);touch-action:none}
+@media (max-width:500px){#stage{width:100%}}
+#c{display:block;width:100%;height:100%;touch-action:none}
+
+/* 紙籤：影子在外層，剪出來的歪邊在內層 */
+.tag{position:absolute;filter:drop-shadow(1px 2px 1px rgba(58,42,20,.42))}
+.tag>*{display:block;margin:0;padding:13px 20px;min-height:52px;border:0;font:inherit;color:inherit;background:var(--paper) var(--grain) 40px 70px/320px;
+  clip-path:polygon(1.5% 9%,24% 3%,57% 7%,98% 1%,99.5% 45%,97.5% 95%,66% 98%,31% 93%,2% 99%,.3% 52%)}
+.tag button{cursor:pointer;touch-action:manipulation}
+.tag button:active{transform:translateY(1px)}
+.tag button:focus-visible{outline:2px dashed var(--crab);outline-offset:-7px}
+.hint{left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);width:max-content;margin:0 auto;transform:rotate(-1.6deg);pointer-events:none;transition:opacity .8s}
+.hint.gone{opacity:0}
+.hint p{padding:11px 20px 13px;text-align:center}
+.hint strong{display:block;font-size:19px;font-weight:700}
+.hint span{display:block;max-width:17em;text-wrap:balance}
+.book{top:calc(env(safe-area-inset-top) + 12px);left:14px;transform:rotate(-2.4deg)}
+.book button{padding:7px 8px 6px;text-align:center;font-size:15px}
+#thumb{display:block;width:56px;height:70px;margin:0 auto 2px;background:#E6DAB9}
+
+/* 拓印冊 */
+#viewer{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;gap:6px;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 14px);background:var(--desk) var(--grain) 0 0/320px;touch-action:manipulation}
+#viewer>*{width:min(100%,560px);margin:0 auto}
+#viewer header{display:grid;grid-template-columns:4.9em 1fr 4.9em;align-items:center}
+#viewer h1{grid-column:2;grid-row:1;margin:0;font-size:20px;font-weight:700;text-align:center;white-space:nowrap}
+#viewer header .tag:last-child{grid-column:3;justify-self:end}
+#viewer #allTag,#viewer #shelfTag{grid-column:1;grid-row:1;justify-self:start}
+#rule{text-align:center;min-height:1.4em}
+.tag.flat{position:relative}
+.tag.flat:nth-child(odd){transform:rotate(-1.3deg)}
+.tag.flat:nth-child(even){transform:rotate(1deg)}
+.flat button{padding:12px 14px;white-space:nowrap}
+.flat button:disabled{color:#A8987A;cursor:default}
+#grid{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));align-content:start;gap:8px 4px;padding:6px 0 20px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border:0;background:none;font:inherit;font-size:14px;color:inherit;cursor:pointer;touch-action:manipulation}
+.cell canvas{display:block;width:100%;max-width:92px;height:auto;aspect-ratio:392/560;object-fit:contain}
+.cell:nth-child(3n) canvas{transform:rotate(1.2deg)}
+.cell:nth-child(3n+1) canvas{transform:rotate(-1deg)}
+.cell.now span{font-weight:700;color:var(--btn)}
+.cell:focus-visible{outline:2px dashed var(--crab)}
+#spread{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#page{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+#page canvas{display:block;transform:rotate(-.6deg)}
+#viewer nav{display:flex;justify-content:space-between;gap:8px}
+#walkBtn{font-weight:700;padding-inline:22px}
+#rollNav{align-items:center}
+#rollNav span{flex:1;font-size:15px}
+/* 長卷橫跨整個畫面 */
+#viewer>#roll{flex:1;min-height:0;width:calc(100% + 24px);margin:0 -12px;display:flex;align-items:flex-start;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;cursor:grab}
+#roll::-webkit-scrollbar,#grid::-webkit-scrollbar{display:none}
+#roll:active{cursor:grabbing}
+#roll:focus-visible{outline:2px dashed var(--crab);outline-offset:-4px}
+#roll canvas{display:block;flex:none}
+#viewer>#shot{flex:1;min-height:0;width:calc(100% + 24px);margin:0 -12px;overflow:auto hidden;touch-action:pan-x}
+#shot img{display:block;height:100%;width:auto;max-width:none;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+
+/* 靜音鍵、縮時 */
+.sound{top:calc(env(safe-area-inset-top) + 14px);right:12px;transform:rotate(1.8deg)}
+.skip{top:calc(env(safe-area-inset-top) + 14px);left:12px;transform:rotate(-1.6deg)}
+#film .hint strong{font-size:22px}
+.filming .book,.filming #hint{display:none}
+.music{top:calc(env(safe-area-inset-top) + 15px);right:100px;transform:rotate(-1.5deg)}
+.full{top:calc(env(safe-area-inset-top) + 74px);right:12px;transform:rotate(-1.2deg)}
+.opening .full{top:calc(env(safe-area-inset-top) + 266px);right:20px}
+.tinting .full{display:none}
+.filming .full{display:none}
+
+/* 開場：直排的題名和三句引導貼在海上，按鈕在最下面 */
+#opening{position:absolute;inset:0;pointer-events:none;transition:opacity .6s,visibility .6s}
+#opening.gone{opacity:0;visibility:hidden}
+#opening button{pointer-events:auto}
+.opening .book,.opening #hint{visibility:hidden}
+.name{top:calc(env(safe-area-inset-top) + 16px);left:18px;transform:rotate(-2.2deg)}
+.name h1{writing-mode:vertical-rl;padding:20px 13px 18px;font-size:clamp(40px,6.4vh,54px);line-height:1.12;letter-spacing:.06em;font-weight:700;
+  clip-path:polygon(4% 1.5%,40% .4%,97% 2%,99% 38%,95% 70%,98% 99%,52% 97.6%,2% 99.2%,4% 60%,.5% 30%)}
+.guide{top:calc(env(safe-area-inset-top) + 84px);right:14px;transform:rotate(1.1deg)}
+.guide ol{list-style:none;padding:15px 18px 16px;font-size:16px;line-height:1.75;white-space:nowrap;clip-path:polygon(1% 4%,30% 1%,66% 4%,99% 0,99.6% 50%,98% 97%,60% 99%,28% 96%,1.5% 99.5%,.2% 48%)}
+#opening nav{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 22px);display:flex;justify-content:center;gap:10px}
+#opening nav button{min-height:62px;padding:16px 17px;font-size:18px}
+/* 主要的按鈕用螃蟹的紅紙，拓印鋪過來時也看得清楚 */
+#opening #goBtn{font-weight:700;color:#FBF3E2;background-color:var(--btn)}
+#goBtn:focus-visible{outline-color:#FBF3E2}
+/* 用照片換顏色 */
+.tintTag{top:calc(env(safe-area-inset-top) + 208px);right:18px;transform:rotate(-1.2deg)}
+.tinting #opening{opacity:0;visibility:hidden}
+#tint{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:420px;margin:0 auto;transform:rotate(.4deg)}
+#tint>div{padding:16px 16px 18px;clip-path:polygon(.6% 2%,32% .6%,68% 2.2%,99.4% .4%,99.8% 48%,99% 98.6%,60% 99.6%,28% 98%,.8% 99.4%,.2% 50%)}
+#tint .pick{display:flex;gap:14px;align-items:center;justify-content:center}
+#photo{flex:none;padding:5px 5px 14px;background:#FBF7EC;box-shadow:1px 2px 3px rgba(58,42,20,.4);transform:rotate(-3deg)}
+#photo canvas{display:block;width:78px;height:96px;object-fit:cover}
+#tint dl{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 8px;margin:0}
+#tint dt{font-weight:700;white-space:nowrap}
+#tint dd{display:flex;margin:0}
+.chip{width:46px;height:46px;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;display:grid;place-items:center}
+.chip::before{content:"";width:34px;height:32px;background:var(--c) var(--grain) 0 0/200px;box-shadow:inset 0 0 0 1px rgba(70,50,20,.22);clip-path:polygon(4% 8%,52% 0,97% 6%,100% 52%,94% 97%,46% 100%,3% 93%,0 45%);grid-area:1/1}
+.chip:nth-child(even)::before{transform:rotate(4deg)}
+/* 選中的那張：外面一圈手剪的框 */
+.chip[aria-pressed=true]{background:var(--text);clip-path:polygon(3% 5%,50% 1%,97% 4%,99% 50%,96% 97%,48% 99%,4% 95%,1% 48%)}
+.chip[aria-pressed=true]::before{width:38px;height:38px;box-shadow:inset 0 0 0 2px var(--paper)}
+.chip:focus-visible{outline:2px dashed var(--crab);outline-offset:-2px}
+#tintNote{margin:8px 0 10px;text-align:center;font-size:14px}
+#tint nav{display:flex;justify-content:center;gap:8px}
+#tint nav button{min-height:50px;padding:12px 13px;background-color:#E9DFC6;white-space:nowrap}
+#tint nav #keepBtn{color:#FBF3E2;background-color:var(--btn);font-weight:700}
+@media (max-height:680px){#tint>div{padding-block:10px 12px}#tintNote{margin:3px 0 6px}}
+@media (prefers-reduced-motion:reduce){.hint,#opening{transition:none}}

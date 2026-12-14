@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>慢慢走</title>
+<meta name="theme-color" content="#CDBD97">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="慢慢走">
+<meta name="description" content="按住沙灘，牽著紙螃蟹慢慢走。漲潮之前，足跡會拓在紙上。">
+<meta property="og:title" content="慢慢走">
+<meta property="og:description" content="按住沙灘，牽著紙螃蟹慢慢走。漲潮之前，足跡會拓在紙上。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="stage">
+<canvas id="c" role="img" aria-label="剪紙疊成的退潮沙灘。按住沙灘，紅色紙螃蟹會伸出一隻螯，跟著手指橫著慢慢走，留下足跡。"></canvas>
+<div class="tag hint" id="hint"><p><strong id="hintTitle">慢慢走</strong><span id="hintText">按住沙灘，牽著螃蟹慢慢走</span></p></div>
+<section id="opening" class="gone" aria-label="開場">
+<div class="tag name"><h1>慢慢走</h1></div>
+<div class="tag guide"><ol><li>按住沙灘，牽著螃蟹慢慢走</li><li>漲潮之前，足跡會拓在紙上</li><li>走完二十一關，連成一長卷</li></ol></div>
+<div class="tag tintTag"><button id="tintBtn" type="button">用照片換顏色</button></div>
+<nav><div class="tag flat"><button id="goBtn" type="button">開始走</button></div><div class="tag flat" id="freshTag" hidden><button id="freshBtn" type="button">從第一關開始</button></div></nav>
+</section>
+<section class="tag" id="tint" aria-label="用照片換顏色" hidden><div>
+<div class="pick"><div id="photo" hidden></div><dl><dt>海</dt><dd id="seaRow"></dd><dt>沙</dt><dd id="sandRow"></dd><dt>螃蟹</dt><dd id="crabRow"></dd></dl></div>
+<p id="tintNote" role="status"></p>
+<nav><div class="tag flat"><button id="keepBtn" type="button">用這組</button></div><div class="tag flat"><button id="againBtn" type="button">換一張</button></div><div class="tag flat"><button id="plainBtn" type="button">原本的顏色</button></div></nav>
+</div></section>
+<input id="photoIn" type="file" accept="image/*" hidden>
+<div id="corner">
+<div class="tag full" id="fullTag" hidden><button id="fullBtn" type="button">全螢幕</button></div>
+<div class="tag music"><button id="musicBtn" type="button">關音樂</button></div>
+<div class="tag sound"><button id="soundBtn" type="button">靜音</button></div>
+</div>
+<div class="tag book" id="book"><button id="bookBtn" type="button"><canvas id="thumb" width="168" height="210" aria-hidden="true"></canvas>拓印冊</button></div>
+<div id="film" hidden>
+<div class="tag skip"><button id="skipBtn" type="button">跳過</button></div>
+<div class="tag hint"><p aria-live="off"><strong id="filmAdd"></strong><span id="filmTitle"></span></p></div>
+</div>
+<section id="viewer" aria-labelledby="title" hidden>
+<header><div class="tag flat" id="allTag" hidden><button id="allBtn" type="button">全部</button></div><div class="tag flat" id="shelfTag" hidden><button id="shelfBtn" type="button" aria-label="換回上一本拓印冊">上一本</button></div><h1 id="title">拓印冊</h1><div class="tag flat"><button id="closeBtn" type="button">收起來</button></div></header>
+<p id="rule"></p>
+<div id="grid"></div>
+<nav id="extras"><div class="tag flat"><button id="rollBtn" type="button">打開長卷</button></div><div class="tag flat"><button id="filmBtn" type="button">二十一縮時</button></div><div class="tag flat"><button id="homeBtn" type="button">回開場</button></div></nav>
+<div id="roll" tabindex="0" aria-label="二十一張拓印裱成的長卷，可以左右捲動" hidden></div>
+<nav id="rollNav" hidden><span id="rollNote" role="status"></span><div class="tag flat"><button id="saveBtn" type="button">存成圖片</button></div></nav>
+<div id="shot" hidden></div>
+<div id="spread" hidden>
+<div id="page"></div>
+<nav><div class="tag flat"><button id="prevBtn" type="button">上一張</button></div><div class="tag flat"><button id="walkBtn" type="button">走這一關</button></div><div class="tag flat"><button id="nextBtn" type="button">下一張</button></div></nav>
+</div>
+</section>
+</main>
+<script src="js/paper.js"></script>
+<script src="js/beach.js"></script>
+<script src="js/prints.js"></script>
+<script src="js/crab.js"></script>
+<script src="js/dig.js"></script>
+<script src="js/tide.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/palette.js"></script>
+<script src="js/things.js"></script>
+<script src="js/skins.js"></script>
+<script src="js/exits.js"></script>
+<script src="js/rubbing.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/music.js"></script>
+<script src="js/book.js"></script>
+<script src="js/scroll.js"></script>
+<script src="js/film.js"></script>
+<script src="js/opening.js"></script>
+<script src="js/tint.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
