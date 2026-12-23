@@ -80,8 +80,8 @@ function stepTide(dt){const L=LEVELS[level],t=()=>min(1,clock/LAST[phase]);if(ph
   if(phase==='walk'){if(awake)clock+=dt;const q=clock/L.walk,a=walkLevel(L,q);
     if(a>water.a+.01)soak(dt);else water.wet=max(0,water.wet-dt/9);
     water.a=a;if(a>4)wash(dt);
-    /* 沒什麼足跡就不急著漲潮，慢慢等；正牽著牠走到一半，最多多等十秒 */
-    if(q>=1&&steps>=12&&!(crab.going&&clock<L.walk+10)){next('omen');say('潮水要來了','先把足跡拓下來',3)}return}
+    /* 沒什麼足跡就不急著漲潮，慢慢等 */
+    if(q>=1&&steps>=12){next('omen');say('潮水要來了','先把足跡拓下來',3)}return}
   if(phase==='rub'){if(stepRub(dt)){next('dig');startDig()}return}
   if(phase==='dig'){if(stepDig(dt))next('rise');return}
   stepWake(dt);

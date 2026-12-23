@@ -11,7 +11,7 @@ function filmPath(lv,rec=pages[lv]){const A={l:76,r:UW-76,t:392*seaK-(LEVELS[lv]
   const top=286*seaK,at=f=>top+f*(UH-top),go=LEVELS[lv].set.filter(o=>o[0]==='pick'||o[0]==='stone').map(o=>[o[1],at(o[2])]);return[[lv%2?290:104,at(.3)],...go,[lv%2?110:284,at(.6)],[lv%2?270:120,at(.78)]].map(fit)}
 
 async function playFilm(after){if(film)return;stopDrift();viewer.hidden=true;leaf=-1;closeRoll();finger.down=false;if(rub)keepRub();finale=false;
-  const me=film={t:0,load:0,i:-1,acc:0,after,level,k:K,scenes:[],looks:{}};jobs=[];ready=null;rub=null;dug=0;crab.goal=null;dropCord();fade=0;shot=null;
+  const me=film={t:0,load:0,i:-1,acc:0,after,level,k:K,scenes:[],looks:{}};jobs=[];ready=null;rub=null;dug=0;crab.goal=null;fade=0;shot=null;
   document.body.classList.add('filming');filmUi.hidden=false;$('filmTitle').textContent='二十一縮時';$('filmAdd').textContent='正在把沙灘一片一片排好';hush();wake();
   /* 桌面、卡片先照螢幕的解析度做好 */
   const r=rng(333),w=UW,h=UH,m=13;film.desk=layer(UW,UH);film.desk.fillStyle=theme('day').desk;film.desk.fillRect(0,0,UW,UH);grain(film.desk,7,.8);film.pile=layer(UW,UH);film.pile.drawImage(film.desk.canvas,0,0,UW,UH);

@@ -18,7 +18,7 @@ function hush(){hint.classList.add('gone')}
 /* ---------- 迴圈 ---------- */
 let raf=0,last=0;
 function update(dt){time+=dt;if(opening)stepDemo(dt);if(hintLeft>0&&(awake||phase!=='walk')&&(hintLeft-=dt)<=0)hush();if(fade>0&&(fade-=dt/1.1)<=0){shot.canvas.width=0;shot=null}
-  if(dug>0)tuck(dt,dug);else if(phase!=='rub'){stepBody(dt);stepLegs(dt);stepClaws(dt)}                    /* 拓印的時候，螃蟹乖乖待在紙下面 */
+  if(dug>0)tuck(dt,dug);else if(phase!=='rub'){stepBody(dt);stepLegs(dt);stepClaws(dt);stepTally()}                    /* 拓印的時候，螃蟹乖乖待在紙下面 */
   stepThings(dt);stepTide(dt)}
 /* 沙灘以上的東西；縮時也用這一段 */
 function paintScene(g){drawWet(g);g.drawImage(marks,0,0,UW,UH);drawThings(g);drawHermit(g);if(LEVELS[level].kid)drawKid(g);const X=dug>0&&exitOf();if(!X)drawCrab(g);else if(!X.over)drawExit(g,X);drawSea(g);if(X&&X.over)drawExit(g,X);if(film)drawSky(g)}
@@ -33,7 +33,7 @@ function setup(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(!first&&pw===cv.width&&ph===cv.height)return;
   const cut=film&&dropFilm();                                       /* 縮時放到一半轉了方向：回到原本那一關 */
   cv.width=pw;cv.height=ph;K=pw/UW;UH=ph/K;seaK=clamp(UH/800,.8,1.06);pal=theme(themeOf(level));dressPage();
-  dropCord();jobs=[];ready=null;shot=null;fade=0;props=[];outlines=[];blocks=[];zones=[];things=[];carried=[];
+  jobs=[];ready=null;shot=null;fade=0;props=[];outlines=[];blocks=[];zones=[];things=[];carried=[];
   measureSea();ground=buildGround(level);marks=layer(UW,UH).canvas;sea=[0,1,2,3,4].map(buildSheet);wetSand=buildWetSand();P=buildCrab();bits=buildBits();buildPad();hand=buildHand();ghost.lv=-1;
   if(rub||phase==='dig')next('rise');rub=null;if(dug>0)dug=1;if(!first&&phase!=='walk'&&phase!=='fall')jobs=sceneJobs(nextLevel=phase==='omen'?level:nextLevel);   /* 拓到一半轉了方向：這張就算了，直接漲潮 */
   if(first)water.low=LEVELS[level].low||0;

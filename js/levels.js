@@ -64,7 +64,7 @@ function startLevel(){const L=LEVELS[level];steps=loops=lifts=0;way=[];carried=[
       const from=max(0,min(all.length-n,k*12));for(const p of all.slice(from,from+n))echoes.push({x:p[0],y:p[1]*(UH/rec.uh),a:p[2],f:p[3],k:.3,kind:p[5],seed:p[6],s:p[8]||1})}
     for(const p of echoes)press(marksG(),p)}}
 /* 從拓印冊直接挑一關來走 */
-function goLevel(lv){if(rub&&!opening)keepRub();jobs=sceneJobs(lv);ready=null;rub=null;nextLevel=lv;water.a=water.base=0;water.low=LEVELS[lv].low||0;water.wet=0;dug=0;crab.goal=null;dropCord();swapScene();next('walk');awake=false;
+function goLevel(lv){if(rub&&!opening)keepRub();jobs=sceneJobs(lv);ready=null;rub=null;nextLevel=lv;water.a=water.base=0;water.low=LEVELS[lv].low||0;water.wet=0;dug=0;crab.goal=null;swapScene();next('walk');awake=false;
   const A=area();crab.x=UW/2;crab.y=A.t+(A.b-A.t)*.2;crab.a=crab.vx=crab.vy=crab.va=0;plant();if(LEVELS[lv].kid)placeKid();
   dropIn=!!exitOf()&&!opening;if(dropIn)dug=1;                                    /* 直接挑變身關，也要有登場：夾子把螃蟹放下來 */
   announce();saveBook()}
