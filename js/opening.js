@@ -34,7 +34,7 @@ function drawHand(g){if(!hand||ghost.away>=1)return;const a=ease(ghost.away),up=
 /* 手一直走在螃蟹前面一點，螃蟹用平常的方法跟上來 */
 function stepDemo(dt){const G=ghost,walk=phase==='walk'&&!calm.matches&&dug<=0,near=(k,v,r)=>G[k]+=(v-G[k])*(1-Math.exp(-dt*r));
   /* 裝置設定成減少動態效果：不自己走，手停在旁邊，螃蟹伸出一隻螯 */
-  if(calm.matches&&phase==='walk'){G.away=0;G.press=1;finger.down=true;finger.x=G.x=crab.x+72;finger.y=G.y=crab.y+4;return}
+  if(calm.matches&&phase==='walk'){G.away=0;G.press=1;finger.down=true;finger.x=G.x=crab.x+52;finger.y=G.y=crab.y+4;return}
   if(G.lv!==level){if(!walk){if(G.away<1)G.away=min(1,G.away+dt/.9);near('press',0,8);finger.down=false;return}
     G.lv=level;G.t=G.j=G.stay=0;G.path=filmPath(level,null).map(p=>[p[0],min(p[1],tinting()?area().t+36:UH-190)]);const p=G.path[0];G.x=crab.x+(p[0]<crab.x?-92:92);G.y=crab.y+16}
   if(!walk){finger.down=false;G.away=min(1,G.away+dt/.9);near('press',0,8);return}

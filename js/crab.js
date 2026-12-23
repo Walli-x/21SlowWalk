@@ -53,29 +53,34 @@ function steer(gx,gy,A){for(const o of blocks){const R=o.r+38;let tx=crab.x+gx-o
       open=s=>{const w=way(s),L=max(R,Math.sqrt(max(0,d*d-R*R))),x=crab.x+w[0]*L,y=crab.y+w[1]*L;return x>A.l-6&&x<A.r+6&&y>A.t-6&&y<A.b+6};
     let s=off>0?1:-1;if(!open(s)&&open(-s))s=-s;const w=way(s),n=max(g,26);gx=w[0]*n;gy=w[1]*n;if(d<R){gx-=ox/d*(R-d)*2;gy-=oy/d*(R-d)*2}}
   return[gx,gy]}
+/* 牽著的距離：一按下去先短，手一動牠就跟；邊走邊放長。手往回帶的時候跟著縮短，換方向也馬上跟 */
+const NEAR=56;let slack=NEAR,held=false;
+function slackOf(d,dt){if(!held){held=true;slack=NEAR}slack=clamp(min(slack+hypot(crab.vx,crab.vy)*dt*.35,d),8,NEAR);return slack}
 function stepBody(dt){const A=area(),big=unit===1,on=big?zoneAt(crab.x,crab.y):'',top=big?TOP_SPEED*({bar:.66,pool:.82,kelp:1.25}[on]||1)*(phase==='dig'?1.4:1):90;let wx=0,wy=0,wantA=crab.a;
-  const G=crab.goal;if(G||finger.down&&!(big&&scared>0)){
-    const dx=finger.x-crab.x,dy=finger.y-crab.y,d=hypot(dx,dy)||1,lead=clamp(50+(dx>0?UW-finger.x:finger.x),56,LEAD);
+  const G=crab.goal,led=big&&!G;if(big&&!finger.down)held=false;if(G||finger.down&&!(big&&scared>0)){
+    const dx=finger.x-crab.x,dy=finger.y-crab.y,d=hypot(dx,dy)||1,lead=G||!big?clamp(50+(dx>0?UW-finger.x:finger.x),56,LEAD):slackOf(d,dt);
     if(G||d>lead){
       let gx=G?G[0]-crab.x:clamp(finger.x-dx/d*lead,A.l,A.r)-crab.x,gy=G?G[1]-crab.y:clamp(finger.y-dy/d*lead,A.t,A.b)-crab.y;if(big&&blocks.length)[gx,gy]=steer(gx,gy,A);const g=hypot(gx,gy);
-      crab.going=g>(crab.going?1.5:7);            /* 到了就停，手指微微抖動不會讓牠一直挪 */
+      crab.going=g>(crab.going?1.5:led?4:7);            /* 到了就停，手指微微抖動不會讓牠一直挪 */
       if(crab.going){
         /* 左右軸對準前進方向；快要頭下腳上時，改用另一側帶路 */
         const h=atan2(gy,gx);let a=crab.a+wrap(2*(h-crab.a))/2;
-        const u=wrap(a);if(abs(u)>2.1)a-=Math.sign(u)*PI;
+        const u=wrap(a);if((G||!big)&&abs(u)>2.1)a-=Math.sign(u)*PI;
         if(g>7)wantA=a;
-        const line=abs(cos(h-crab.a)),v=min(top,g*1.5)*Math.pow(line,7);
+        const line=G||!big?abs(cos(h-crab.a)):Math.pow(.55+.45*cos(h-crab.a)**2,1/7),v=min(top,g*1.5)*Math.pow(line,7);
         if(g<=7&&v<3)crab.going=false;else{wx=gx/g*v;wy=gy/g*v}}}}
   /* 換關時剛好站在障礙物裡：慢慢讓開 */
   if(big)for(const o of blocks){const x=crab.x-o.x,y=crab.y-o.y,d=hypot(x,y);if(d<o.r+26){wx=d?x/d*22:0;wy=d?y/d*22:22}}
-  const e=1-Math.exp(-dt*(on==='kelp'?.9:3.2));                  /* 慣性：慢慢起步，放手後再滑一小段 */
+  const e=1-Math.exp(-dt*(on==='kelp'?.9:led?4.2:3.2));                  /* 慣性：慢慢起步，放手後再滑一小段 */
   crab.vx+=(wx-crab.vx)*e;crab.vy+=(wy-crab.vy)*e;
-  crab.va+=(clamp((wantA-crab.a)*2.6,-1.1,1.1)-crab.va)*(1-Math.exp(-dt*7));
+  /* 轉身慢慢帶過去，不會突然開始、突然停 */
+  if(led)crab.va=clamp(crab.va+((wantA-crab.a)*13-crab.va*7.2)*dt,-1.8,1.8);
+  else crab.va+=(clamp((wantA-crab.a)*2.6,-1.1,1.1)-crab.va)*(1-Math.exp(-dt*7));
   /* 不要用幾乎看不出來的速度一直爬，不然過幾秒腳會突然補一步 */
   if(!wx&&!wy&&abs(wantA-crab.a)<.02&&hypot(crab.vx,crab.vy)<2&&abs(crab.va)<.03)crab.vx=crab.vy=crab.va=0;
   /* 有踩住的腳快搆不到了，身體就等它換步 */
   const nx=crab.x+crab.vx*dt*3,ny=crab.y+crab.vy*dt*3,na=crab.a+crab.va*dt*3;let hold=1;
-  for(const l of legs)if(l.t<0){const n=stretch(l,na,nx,ny);if(n>stretch(l))hold=min(hold,clamp((REACH-n)/(4*S),0,1))}
+  if(!led)for(const l of legs)if(l.t<0){const n=stretch(l,na,nx,ny);if(n>stretch(l))hold=min(hold,clamp((REACH-n)/(4*S),0,1))}
   const go=dt*hold;crab.x=clamp(crab.x+crab.vx*go,A.l,A.r);crab.y=clamp(crab.y+crab.vy*go,A.t,A.b);crab.a+=crab.va*go;
   if(abs(crab.a)>PI)crab.a=wrap(crab.a);
   crab.lift+=((finger.down?1:0)-crab.lift)*(1-Math.exp(-dt*9))}
@@ -87,6 +92,8 @@ function stepLegs(dt){const pace=hypot(crab.vx,crab.vy)+abs(crab.va)*90;
     for(const l of legs){const[hx,hy]=toWorld(l.home);off[l.group]=max(off[l.group],hypot(l.x-hx,l.y-hy))}
     /* 走路時兩組輪流；停下來只把歪掉的腳擺回去，擺好就不再動 */
     const moving=pace>6;if(max(...off)>(moving?6:9)*S){const g=moving?(off[1-turn]>2?1-turn:turn):(off[0]>off[1]?0:1);turn=g;for(const l of legs)if(l.group===g)lift(l,clamp(.2-(pace-50)*.0013,.12,.2),moving)}}
+  /* 牽著走的時候身體不等腳：快搆不到的那隻，自己先補一步 */
+  if(unit===1&&!crab.goal){const f=.05;for(const l of legs)if(l.t<0){const n=stretch(l,crab.a+crab.va*f,crab.x+crab.vx*f,crab.y+crab.vy*f);if(n>REACH&&n>stretch(l))lift(l,.15,true)}}
   for(const l of legs){if(l.t<0)continue;if(l.wait>0){l.wait-=dt;continue}
     l.t+=dt/l.swing;const q=min(1,l.t),e=q*q*(3-2*q);l.x=l.fx+(l.tx-l.fx)*e;l.y=l.fy+(l.ty-l.fy)*e;
     if(q>=1){l.t=-1;land(l)}}}

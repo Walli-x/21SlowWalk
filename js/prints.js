@@ -31,7 +31,8 @@ Object.assign(MARKS,{
 /* 以成對的短線為主，再依每隻腳的習慣穿插別的踩法 */
 const HABIT=[['twin','fork','twin','fork','dash'],['twin','dash','twin','broken'],['twin','dash','twin','hook','twin','flap']];
 const marksG=()=>marks.getContext('2d');
-function land(l){l.print=null;const x=l.x*unit,y=l.y*unit;if(flooded(x,y))return;        /* 水底下不留痕跡 */
+const spinning=()=>unit===1&&abs(crab.va)*18>hypot(crab.vx,crab.vy);
+function land(l){l.print=null;if(spinning()){steps++;return}const x=l.x*unit,y=l.y*unit;if(flooded(x,y))return;        /* 水底下不留痕跡 */
   const on=zoneAt(x,y);if(unit===1)steps++;footfall(x,on);
   if(on==='pool'){if(unit===1)wetFeet=14;return}
   if(on==='kelp'||unit!==1&&seedP()<.5)return;                                  /* 小螃蟹很輕，一半的腳步不留痕跡 */
@@ -46,7 +47,7 @@ function land(l){l.print=null;const x=l.x*unit,y=l.y*unit;if(flooded(x,y))return
   if(pal.digits&&kind!=='scratch'){p.kind=l.s>0?'seven':'six';p.a=(r()-.5)*.6;p.f=1;p.s=size*1.5;p.pair=true}
   if(l.mate)l.mate.pair=true;l.print=p;prints.push(p);press(marksG(),p)}
 /* 抬腳時腳尖沒完全離地，往下一步的方向拖出一條淺痕；後腳比較常拖 */
-function drag(l){const o=l.print,r=seedP;l.print=null;if(!o||unit!==1||o.kind==='scratch'||r()>(zoneAt(l.x,l.y)==='bar'?.8:[.22,.3,.5][l.i])||flooded(l.x,l.y))return;
+function drag(l){if(spinning()){l.print=null;return}const o=l.print,r=seedP;l.print=null;if(!o||unit!==1||o.kind==='scratch'||r()>(zoneAt(l.x,l.y)==='bar'?.8:[.22,.3,.5][l.i])||flooded(l.x,l.y))return;
   const d=hypot(l.tx-l.fx,l.ty-l.fy);if(d<9)return;
   const p={x:l.fx,y:l.fy,a:atan2(l.ty-l.fy,l.tx-l.fx),f:1,k:.62,kind:'tail',len:min(12,d*.45)*(.6+r()*.5),seed:r()*1e6|0};prints.push(p);press(marksG(),p)}
 /* 同一個種子永遠剪出同一個形狀 */
