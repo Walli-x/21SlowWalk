@@ -17,6 +17,10 @@ goBtn.addEventListener('click',()=>{if(!opening)return;const all=pages.every(Boo
 $('freshBtn').addEventListener('click',()=>{if(!opening)return;freshBook();leaveOpening(0)});
 $('homeBtn').addEventListener('click',showOpening);
 
+/* 裝置設定成減少動態效果的時候，才會出現這個按鈕 */
+const moveBtn=$('moveBtn');function showMove(){$('moveTag').hidden=!still.matches;moveBtn.textContent=lively?'減少動態':'打開動態'}
+moveBtn.addEventListener('click',()=>{lively=!lively;try{localStorage.setItem('slow-walk.lively',lively?'1':'0')}catch(_){}showMove()});if(still.addEventListener)still.addEventListener('change',showMove);showMove();
+
 /* ---------- 示範的手 ---------- */
 function buildHand(){const keep=pal;pal=theme('day');
   const p=curve([[0,-2],[5.4,.6],[7.2,9],[7.6,24],[8.4,39],[13,36.5],[19,38],[22,42],[27,41],[33,45],[35,50],[39.5,56],[39.5,72],[34,88],[32,106],[4,107],[1,94],[-10,82],[-18,68],[-20.5,57],[-16,53.5],[-10.5,58],[-7.4,60],[-7,44],[-7.4,26],[-7,9],[-5.2,.6],[0,-2]],3);
@@ -30,13 +34,13 @@ function drawHand(g){if(!hand||ghost.away>=1)return;const a=ease(ghost.away),up=
 /* 手一直走在螃蟹前面一點，螃蟹用平常的方法跟上來 */
 function stepDemo(dt){const G=ghost,walk=phase==='walk'&&!calm.matches&&dug<=0,near=(k,v,r)=>G[k]+=(v-G[k])*(1-Math.exp(-dt*r));
   /* 裝置設定成減少動態效果：不自己走，手停在旁邊，螃蟹伸出一隻螯 */
-  if(calm.matches&&phase==='walk'){G.away=0;G.press=1;finger.down=true;finger.x=G.x=crab.x+72;finger.y=G.y=crab.y+4;return}
+  if(calm.matches&&phase==='walk'){G.away=0;G.press=1;finger.down=true;finger.x=G.x=crab.x+54;finger.y=G.y=crab.y+4;return}
   if(G.lv!==level){if(!walk){if(G.away<1)G.away=min(1,G.away+dt/.9);near('press',0,8);finger.down=false;return}
     G.lv=level;G.t=G.j=G.stay=0;G.path=filmPath(level,null).map(p=>[p[0],min(p[1],tinting()?area().t+36:UH-190)]);const p=G.path[0];G.x=crab.x+(p[0]<crab.x?-92:92);G.y=crab.y+16}
   if(!walk){finger.down=false;G.away=min(1,G.away+dt/.9);near('press',0,8);return}
   G.t+=dt;G.away=max(0,G.away-dt/1.1);near('press',G.away>0?0:1,7);if(G.press<.8){finger.down=false;return}
   awake=true;G.stay+=dt;let p=G.path[G.j];if(hypot(p[0]-crab.x,p[1]-crab.y)<30||G.stay>7){G.stay=0;G.j=(G.j+1)%G.path.length;p=G.path[G.j]}
-  const d=hypot(p[0]-crab.x,p[1]-crab.y)||1;near('x',clamp(crab.x+(p[0]-crab.x)/d*86,20,UW-46),1.5);near('y',clamp(crab.y+(p[1]-crab.y)/d*86,330*seaK,UH-130),1.5);
+  const d=hypot(p[0]-crab.x,p[1]-crab.y)||1;near('x',clamp(crab.x+(p[0]-crab.x)/d*104,20,UW-46),1.5);near('y',clamp(crab.y+(p[1]-crab.y)/d*104,330*seaK,UH-130),1.5);
   finger.down=true;finger.x=G.x;finger.y=G.y}
 
 /* ---------- 六十秒沒人碰 ----------

@@ -8,11 +8,12 @@ const seg=(q,a,b)=>ease(clamp((q-a)/(b-a),0,1));
 function bodyAt(g,dx=0,dy=0,a=0,sx=1,sy=sx){if(abs(sx)<.02||abs(sy)<.02)return;g.save();g.translate(crab.x+dx,crab.y+dy);g.rotate(a);g.scale(sx,sy);g.translate(-crab.x,-crab.y);drawCrab(g);g.restore()}
 /* 離地以後，影子留在地上，越高越小 */
 function spot(g,h){const k=clamp(1-h/420,0,1);if(k>0)fillOf(g,moved(disc(52*k,24*k),crab.x+h*.06,crab.y+14),`rgba(40,20,40,${.22*k})`)}
-/* 減少動態的時候不演過程，只有「還在」和「走了」 */
-function drawExit(g,X){const q=calm.matches?(dug>.5?1:0):dug;X.draw(g,q,phase==='dig'||phase==='rise'||phase==='high')}
+/* 登場和退場是每個主題的一部分，減少動態的時候也照樣演完，只是不搖不抖 */
+function drawExit(g,X){X.draw(g,dug,phase==='dig'||phase==='rise'||phase==='high')}
 /* 用直的剪、再套上描邊的小零件 */
 const cutOf=(g,p,c,e)=>{fillOf(g,p.map(q=>[q[0]+1.6,q[1]+3.2]),'rgba(40,20,40,.26)');fillOf(g,p,c);if(e){g.strokeStyle=e;g.lineWidth=2;g.stroke()}};
 
+let dropIn=false;                        /* 直接挑這一關進來，不是跟著潮水來的 */
 const EXITS={
 /* 夾娃娃機：夾起來、滑掉、再夾一次才成功 */
 claw:{secs:4.4,back:2.2,over:1,kick:1,
@@ -41,7 +42,7 @@ live:{secs:2.3,back:1.6,
 
 /* 人浪：先跳三下，等看台湧過來，被一雙一雙手傳出場外 */
 ball:{secs:1.9,back:1,over:1,kick:1,
-  draw(g,q){const f=frontAt(crab.x),u=clamp((f-crab.y+30)/(UH-30-crab.y),0,1),e=ease(u);if(!u){const hop=calm.matches?0:abs(sin(q*PI*3))*30;spot(g,hop);bodyAt(g,0,-hop);return}
+  draw(g,q){const f=frontAt(crab.x),u=clamp((f-crab.y+30)/(UH-30-crab.y),0,1),e=ease(u);if(!u){const hop=dropIn?Math.pow(q,1.6)*(crab.y+130):abs(sin(q*PI*3))*30;spot(g,hop);bodyAt(g,0,-hop);return}
     const up=e*(crab.y+130),x=calm.matches?0:sin(u*7)*38,hop=calm.matches?0:abs(sin(time*7))*11;
     /* 下面撐著的手 */
     if(up<crab.y+110)for(let i=0;i<9;i++){const s=i-4,b=calm.matches?0:sin(time*7+i*1.9)*6,X=crab.x+x+s*15,Y=crab.y-up+20+abs(s)*-2;fillOf(g,[[X-4,Y+50],[X-3.4,Y+b],[X-7,Y-9+b],[X-2,Y-5+b],[X,Y-13+b],[X+2,Y-5+b],[X+7,Y-9+b],[X+3.4,Y+b],[X+4,Y+50]],['#F2D0A9','#D9A574','#A56D43','#6E4630'][i%4])}

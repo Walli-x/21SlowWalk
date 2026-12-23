@@ -6,7 +6,9 @@ let UH=844,K=1,seaK=1;
 /* 這一關的場景：紙色、不留腳印的地方、拓印要描的輪廓、擋路的、地形、會動的 */
 let pal,props=[],outlines=[],blocks=[],zones=[],things=[],longSun=false;
 let ground,marks;                       /* ground 是乾淨的沙灘，marks 是只有足跡的透明層 */
-const calm=matchMedia('(prefers-reduced-motion: reduce)');
+/* 裝置關掉動畫的時候，搖晃和抖動都收起來；開場可以按「打開動態」全部打開 */
+const still=matchMedia('(prefers-reduced-motion: reduce)');let lively=false;try{lively=localStorage.getItem('slow-walk.lively')==='1'}catch(_){}
+const calm={get matches(){return still.matches&&!lively}};
 const {sin,cos,PI,hypot,atan2,min,max,abs,round,ceil}=Math;
 const clamp=(v,a,b)=>max(a,min(b,v));
 const wrap=a=>a-2*PI*round(a/(2*PI));

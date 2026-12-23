@@ -96,6 +96,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #goBtn:focus-visible{outline-color:#FBF3E2}
 /* 用照片換顏色 */
 .tintTag{top:calc(env(safe-area-inset-top) + 208px);right:18px;transform:rotate(-1.2deg)}
+.moveTag{top:calc(env(safe-area-inset-top) + min(270px,34vh));left:18px;transform:rotate(1.1deg)}
+@media(max-height:480px){.moveTag{top:auto;bottom:92px;left:12px}}
 .tinting #opening{opacity:0;visibility:hidden}
 #tint{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);max-width:420px;margin:0 auto;transform:rotate(.4deg)}
 #tint>div{padding:16px 16px 18px;clip-path:polygon(.6% 2%,32% .6%,68% 2.2%,99.4% .4%,99.8% 48%,99% 98.6%,60% 99.6%,28% 98%,.8% 99.4%,.2% 50%)}

@@ -34,7 +34,7 @@ function roomAt(x,y,k){const sets=[[props,blocks,zones,things]];if(ready)sets.pu
     if(tt.some(o=>(o.k==='stone'||o.k==='pick'&&!o.got)&&hypot(o.x-x,o.y-y)<16+60*k))return false}
   return true}
 /* 離現在最近的空地；找不到就原地 */
-function nestNear(x,y,k,ok=()=>true){const low=ready?LEVELS[ready.lv].low||0:water.low,m=k===1?70:40,A={l:m,r:UW-m,t:388*seaK-min(low,water.low)+(k===1?0:-10),b:UH-(k===1?98:66)};x=clamp(x,A.l,A.r);y=clamp(y,A.t,A.b);
+function nestNear(x,y,k,ok=()=>true){const low=ready?LEVELS[ready.lv].low||0:water.low,m=k===1?70:40,A={l:m,r:UW-m,t:388*seaK-min(low,water.low)+water.base+(k===1?0:-10),b:UH-(k===1?98:66)};x=clamp(x,A.l,A.r);y=clamp(y,A.t,A.b);
   /* 先找寬一點的，真的沒有才將就 */
   for(const wide of[1.2,1.05,.85])for(let d=0;d<(wide>1.1?150:380);d+=13)for(let i=0;i<(d?18:1);i++){const t=i/18*2*PI+d,X=x+cos(t)*d,Y=y+sin(t)*d;if(X>=A.l&&X<=A.r&&Y>=A.t&&Y<=A.b&&ok(X,Y)&&roomAt(X,Y,k*wide))return[X,Y]}
   return[x,y]}
@@ -48,7 +48,7 @@ function stepDig(dt){if(!dug){digWait+=dt;if(digWait<6&&!(there(crab,1)&&(!LEVEL
 /* 水退到螃蟹後面，牠就鑽出來 */
 function stepWake(dt){if(!dug||!(phase==='walk'||phase==='fall'&&frontAt(crab.x)<crab.y-58))return;if(dug===1)leaveSound(false);
   dug-=dt/(exitOf()?exitOf().back:1.5);if(dug<=0)standUp()}
-function standUp(){dropRope();dug=0;crab.goal=null;plant();if(LEVELS[level].kid&&kid.legs.length)asKid(()=>{crab.goal=null;plant()})}
+function standUp(){dropIn=false;dropCord();dug=0;crab.goal=null;plant();if(LEVELS[level].kid&&kid.legs.length)asKid(()=>{crab.goal=null;plant()})}
 /* 埋著的時候身體不走，腳往肚子底下收 */
 function tuck(dt,D){crab.vx=crab.vy=crab.va=0;crab.going=false;crab.lift*=Math.exp(-dt*9);const e=1-Math.exp(-dt*12),sh=unit===1&&exitOf()?(exitOf().kick&&!calm.matches?sin(time*15)*D:0):digShake(D);
   legs.forEach((l,i)=>{const[x,y]=toWorld([l.home[0]*(1-.34*D)+sh*(l.group?5:-5),l.home[1]*(1-.2*D)+6*D]);l.t=-1;l.print=null;l.x+=(x-l.x)*e;l.y+=(y-l.y)*e});stepClaws(dt)}

@@ -33,7 +33,7 @@ function setup(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(!first&&pw===cv.width&&ph===cv.height)return;
   const cut=film&&dropFilm();                                       /* 縮時放到一半轉了方向：回到原本那一關 */
   cv.width=pw;cv.height=ph;K=pw/UW;UH=ph/K;seaK=clamp(UH/800,.8,1.06);pal=theme(themeOf(level));dressPage();
-  dropRope();jobs=[];ready=null;shot=null;fade=0;props=[];outlines=[];blocks=[];zones=[];things=[];carried=[];
+  dropCord();jobs=[];ready=null;shot=null;fade=0;props=[];outlines=[];blocks=[];zones=[];things=[];carried=[];
   measureSea();ground=buildGround(level);marks=layer(UW,UH).canvas;sea=[0,1,2,3,4].map(buildSheet);wetSand=buildWetSand();P=buildCrab();bits=buildBits();buildPad();hand=buildHand();ghost.lv=-1;
   if(rub||phase==='dig')next('rise');rub=null;if(dug>0)dug=1;if(!first&&phase!=='walk'&&phase!=='fall')jobs=sceneJobs(nextLevel=phase==='omen'?level:nextLevel);   /* 拓到一半轉了方向：這張就算了，直接漲潮 */
   if(first)water.low=LEVELS[level].low||0;
