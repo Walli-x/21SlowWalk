@@ -36,7 +36,7 @@ function stepDemo(dt){const G=ghost,walk=phase==='walk'&&!calm.matches&&dug<=0,n
   if(!walk){finger.down=false;G.away=min(1,G.away+dt/.9);near('press',0,8);return}
   G.t+=dt;G.away=max(0,G.away-dt/1.1);near('press',G.away>0?0:1,7);if(G.press<.8){finger.down=false;return}
   awake=true;G.stay+=dt;let p=G.path[G.j];if(hypot(p[0]-crab.x,p[1]-crab.y)<30||G.stay>7){G.stay=0;G.j=(G.j+1)%G.path.length;p=G.path[G.j]}
-  const d=hypot(p[0]-crab.x,p[1]-crab.y)||1;near('x',clamp(crab.x+(p[0]-crab.x)/d*104,20,UW-46),1.5);near('y',clamp(crab.y+(p[1]-crab.y)/d*104,330*seaK,UH-130),1.5);
+  const d=hypot(p[0]-crab.x,p[1]-crab.y)||1;near('x',clamp(crab.x+(p[0]-crab.x)/d*86,20,UW-46),1.5);near('y',clamp(crab.y+(p[1]-crab.y)/d*86,330*seaK,UH-130),1.5);
   finger.down=true;finger.x=G.x;finger.y=G.y}
 
 /* ---------- 六十秒沒人碰 ----------

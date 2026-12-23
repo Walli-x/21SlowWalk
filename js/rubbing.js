@@ -62,7 +62,7 @@ function inkSheet(rec,k){const{w,h}=rec,T=inkOf(rec),r=rng(rec.seed+1),g=blankSh
 let rub=null,pad;
 const STAGE={lay:1.1,ink:3.6,look:1.3,away:1};
 /* 下一關：照順序走；走完第二十一關，就回去補還沒走過的 */
-function startRub(){dropTrail();nextLevel=opening?(level+1)%21:level<20?level+1:max(0,pages.findIndex((p,i)=>!p&&i!==level));jobs=[];ready=null;
+function startRub(){dropRope();nextLevel=opening?(level+1)%21:level<20?level+1:max(0,pages.findIndex((p,i)=>!p&&i!==level));jobs=[];ready=null;
   const rec=record();rub={rec,s:'lay',t:0,shown:blankSheet(rec,K),full:null,row:0};paperSound(1)}
 /* 拓包：包著布的一團棉花，也是紙剪的 */
 function buildPad(){pad=[piece([[-19,2],[-16,-11],[-4,-18],[9,-17],[18,-8],[20,4],[12,15],[-3,18],[-15,13]],'#8C7A5C',{seed:141}),piece([[-9,1],[-7,-7],[1,-10],[8,-6],[9,3],[2,9],[-6,7]],'#A8946F',{seed:142}),piece([[-4,0],[-1,-4],[4,-2],[4,3],[-1,4]],'#6E5E45',{seed:143})]}
