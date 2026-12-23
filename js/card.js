@@ -10,12 +10,17 @@ let cardJob=0,cardUrl='',cardBlob=null;
 function tally(){const got=pages.filter(Boolean),sum=f=>got.reduce((s,r)=>s+f(r),0);
   return{n:got.length,steps:sum(r=>r.p.filter(p=>p[5]!=='tail'&&p[5]!=='pit'&&p[5]!=='groove'&&p[4]!==.3).length),loops:sum(r=>r.m?r.m[0]:0),lifts:sum(r=>r.m?r.m[1]:0),told:got.every(r=>r.m),carry:sum(r=>r.c.length)}}
 function tallyText(t){const num=v=>v.toLocaleString('en-US');return[`${t.n} 片沙灘`,`${num(t.steps)} 個腳印`,...(t.told?[t.loops?`繞了 ${t.loops} 個圈`:'一個圈也沒繞',t.lifts?`放手 ${t.lifts} 次`:'一次也沒放手']:[])].join('，')+'。'}
-/* 哪些句子適合這個人。挑過的先不挑，同一台裝置上前後兩個人就不會一樣；全部輪完才從頭來 */
+/* 哪些句子適合這個人。挑過的先不挑，同一台裝置上全部輪完才從頭來。
+   不同的手機沒辦法互相知道對方拿到哪一句，所以大家用同一疊洗好的句子，看現在幾點來抽：每半秒換下一句，一分鐘內前後走完的人就很難一樣。
+   和走法有關的句子，走法對了才會出現；每一句的機會一樣大 */
 const SAID='slow-walk.said.v1';
+function wordDeck(){const r=rng(2121),d=WORDS.map((w,i)=>i).filter(i=>!WORDS[i][0]);for(let i=d.length-1;i>0;i--){const j=r()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
 function pickWord(t){const has={loop:t.loops>1,rest:t.told&&t.lifts/t.n>=4,hold:t.told&&t.lifts/t.n<=1.5,carry:t.carry>2,round:!!pages[1],kid:!!(pages[12]||pages[19]||pages[20]),rock:!!(pages[5]||pages[8]),away:pages.some(p=>p&&p.st),night:!!pages[19],few:t.n<3,many:t.n>9,all:t.n===21};
   let said=[];try{said=JSON.parse(localStorage.getItem(SAID))||[]}catch(_){}
   const fit=WORDS.map((w,i)=>i).filter(i=>!WORDS[i][0]||has[WORDS[i][0]]);let left=fit.filter(i=>!said.includes(i));if(!left.length){said=said.filter(i=>!fit.includes(i));left=fit}
-  const bag=left.flatMap(i=>Array(WORDS[i][0]?3:1).fill(i)),i=bag[Math.random()*bag.length|0];
+  const own=left.filter(i=>WORDS[i][0]),any=left.filter(i=>!WORDS[i][0]);let i;
+  if(own.length&&(!any.length||Math.random()*left.length<own.length))i=own[Math.random()*own.length|0];
+  else{const deck=wordDeck();let at=Math.floor(Date.now()/500)%deck.length;while(!any.includes(deck[at]))at=(at+1)%deck.length;i=deck[at]}
   try{localStorage.setItem(SAID,JSON.stringify([...said,i]))}catch(_){}return i}
 /* 一本拓印冊配一句話；又多走了幾關，才會換一句 */
 function wordFor(t){if(!quote||quote.n!==t.n||!WORDS[quote.i]){quote={i:pickWord(t),n:t.n};saveBook()}return WORDS[quote.i]}
@@ -51,7 +56,7 @@ function cardWalk(g,k,seed){onCard(k,()=>{/* 底下那排足跡，和走到這�
 function cardText(g,t,[,from,text]){const ink='#3A4650',L=CW/2;g.textBaseline='alphabetic';g.textAlign='center';
   g.fillStyle='#A8432B';g.font=`400 12px ${KAI}`;g.fillText(tallyText(t),L,503);
   const size=text.length>38?16:18;g.fillStyle=ink;g.font=`400 ${size}px ${KAI}`;const lines=wrapText(g,text,360),lh=size*1.5,top=549-(lines.length-1)*lh/2+(lines.length>2?2:0);lines.forEach((s,i)=>g.fillText(s,L,top+i*lh));
-  g.font=`400 10px ${KAI}`;g.fillStyle='#3F7C99';g.fillText(`《潮水沒有帶走的》${from}`,L,592);
+  g.font=`400 10px ${KAI}`;g.fillStyle='#3F7C99';g.fillText(from?`《潮水沒有帶走的》${from}`:'慢慢走',L,592);
   const d=new Date();g.fillStyle='#7C8288';g.font=`400 8.5px ${FACE}`;g.textAlign='left';g.fillText(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,28,608);g.textAlign='right';g.fillText('walli-x.github.io/21SlowWalk',CW-28,608)}
 /* JPEG 寫上 300 dpi，別的軟體打開才知道這是 148 × 210 毫米 */
 async function dpiOf(blob){const b=new Uint8Array(await blob.arrayBuffer());if(b[6]===74&&b[7]===70&&b[8]===73&&b[9]===70){b[13]=1;b[14]=b[16]=1;b[15]=b[17]=44}return new Blob([b],{type:'image/jpeg'})}
