@@ -19,7 +19,7 @@
 <div class="tag hint" id="hint"><p><strong id="hintTitle">慢慢走</strong><span id="hintText">按住沙灘，牽著螃蟹慢慢走</span></p></div>
 <section id="opening" class="gone" aria-label="開場">
 <div class="tag name"><h1>慢慢走</h1></div>
-<div class="tag guide"><ol><li>按住沙灘，牽著螃蟹慢慢走</li><li>漲潮之前，足跡會拓在紙上</li><li>走完二十一關，連成一長卷</li></ol></div>
+<div class="tag guide"><ol><li>按住沙灘，牽著螃蟹慢慢走</li><li>漲潮之前，足跡會拓在紙上</li><li>走幾關都能印成一張 A5</li></ol></div>
 <div class="tag tintTag"><button id="tintBtn" type="button">用照片換顏色</button></div>
 <nav><div class="tag flat"><button id="goBtn" type="button">開始走</button></div><div class="tag flat" id="freshTag" hidden><button id="freshBtn" type="button">從第一關開始</button></div></nav>
 </section>
@@ -43,20 +43,24 @@
 <header><div class="tag flat" id="allTag" hidden><button id="allBtn" type="button">全部</button></div><div class="tag flat" id="shelfTag" hidden><button id="shelfBtn" type="button" aria-label="換回上一本拓印冊">上一本</button></div><h1 id="title">拓印冊</h1><div class="tag flat"><button id="closeBtn" type="button">收起來</button></div></header>
 <p id="rule"></p>
 <div id="grid"></div>
-<nav id="extras"><div class="tag flat"><button id="rollBtn" type="button">打開長卷</button></div><div class="tag flat"><button id="filmBtn" type="button">二十一縮時</button></div><div class="tag flat"><button id="homeBtn" type="button">回開場</button></div></nav>
+<nav id="extras"><div class="tag flat main"><button id="cardBtn" type="button">印成 A5</button></div><div class="tag flat"><button id="rollBtn" type="button">打開長卷</button></div><div class="tag flat"><button id="filmBtn" type="button">二十一縮時</button></div><div class="tag flat"><button id="homeBtn" type="button">回開場</button></div></nav>
 <div id="roll" tabindex="0" aria-label="二十一張拓印裱成的長卷，可以左右捲動" hidden></div>
 <nav id="rollNav" hidden><span id="rollNote" role="status"></span><div class="tag flat"><button id="saveBtn" type="button">存成圖片</button></div></nav>
 <div id="shot" hidden></div>
+<div id="card" hidden></div>
+<nav id="cardNav" hidden><span id="cardNote" role="status"></span><div class="tag flat"><button id="keepCard" type="button">存圖片</button></div><div class="tag flat main"><button id="printBtn" type="button">列印 A5</button></div></nav>
 <div id="spread" hidden>
 <div id="page"></div>
 <nav><div class="tag flat"><button id="prevBtn" type="button">上一張</button></div><div class="tag flat"><button id="walkBtn" type="button">走這一關</button></div><div class="tag flat"><button id="nextBtn" type="button">下一張</button></div></nav>
 </div>
 </section>
 </main>
+<div id="paper" aria-hidden="true"><img id="paperImg" alt=""></div>
 <script src="js/paper.js"></script>
 <script src="js/beach.js"></script>
 <script src="js/prints.js"></script>
 <script src="js/crab.js"></script>
+<script src="js/trail.js"></script>
 <script src="js/dig.js"></script>
 <script src="js/tide.js"></script>
 <script src="js/levels.js"></script>
@@ -69,6 +73,8 @@
 <script src="js/music.js"></script>
 <script src="js/book.js"></script>
 <script src="js/scroll.js"></script>
+<script src="js/words.js"></script>
+<script src="js/card.js"></script>
 <script src="js/film.js"></script>
 <script src="js/opening.js"></script>
 <script src="js/tint.js"></script>

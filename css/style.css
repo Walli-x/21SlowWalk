@@ -49,8 +49,16 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #page canvas{display:block;transform:rotate(-.6deg)}
 #viewer nav{display:flex;justify-content:space-between;gap:8px}
 #walkBtn{font-weight:700;padding-inline:22px}
-#rollNav{align-items:center}
-#rollNav span{flex:1;font-size:15px}
+#rollNav,#cardNav{align-items:center}
+#rollNav span,#cardNav span{flex:1;font-size:15px}
+#viewer #extras{flex-wrap:wrap;justify-content:center}
+#extras .main{flex:1 0 100%}
+#extras .main button{width:100%}
+@media (max-height:680px){#extras .main{flex:0 0 auto}#extras .main button{width:auto}}
+#viewer .main button{font-weight:700;color:#FBF3E2;background-color:var(--btn)}
+#viewer .main button:disabled{color:#D9B9A6}
+#viewer>#card{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 0}
+#card img{display:block;max-width:100%;max-height:100%;box-shadow:1px 3px 7px rgba(58,42,20,.42);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 /* 長卷橫跨整個畫面 */
 #viewer>#roll{flex:1;min-height:0;width:calc(100% + 24px);margin:0 -12px;display:flex;align-items:flex-start;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;cursor:grab}
 #roll::-webkit-scrollbar,#grid::-webkit-scrollbar{display:none}
@@ -109,4 +117,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #tint nav button{min-height:50px;padding:12px 13px;background-color:#E9DFC6;white-space:nowrap}
 #tint nav #keepBtn{color:#FBF3E2;background-color:var(--btn);font-weight:700}
 @media (max-height:680px){#tint>div{padding-block:10px 12px}#tintNote{margin:3px 0 6px}}
+/* 列印：只印那一張，剛好一張 A5；放的是大一點的紙，就印在中間 */
+#paper{display:none}
+@page{size:A5 portrait;margin:0}
+@media print{html,body{height:auto;overflow:visible;background:#fff}#stage{display:none!important}#paper{display:block;break-inside:avoid}#paperImg{display:block;width:148mm;height:209.6mm;max-width:100%;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.hint,#opening{transition:none}}

@@ -48,7 +48,7 @@ function stepDig(dt){if(!dug){digWait+=dt;if(digWait<6&&!(there(crab,1)&&(!LEVEL
 /* 水退到螃蟹後面，牠就鑽出來 */
 function stepWake(dt){if(!dug||!(phase==='walk'||phase==='fall'&&frontAt(crab.x)<crab.y-58))return;if(dug===1)leaveSound(false);
   dug-=dt/(exitOf()?exitOf().back:1.5);if(dug<=0)standUp()}
-function standUp(){dug=0;crab.goal=null;plant();if(LEVELS[level].kid&&kid.legs.length)asKid(()=>{crab.goal=null;plant()})}
+function standUp(){dropTrail();dug=0;crab.goal=null;plant();if(LEVELS[level].kid&&kid.legs.length)asKid(()=>{crab.goal=null;plant()})}
 /* 埋著的時候身體不走，腳往肚子底下收 */
 function tuck(dt,D){crab.vx=crab.vy=crab.va=0;crab.going=false;crab.lift*=Math.exp(-dt*9);const e=1-Math.exp(-dt*12),sh=unit===1&&exitOf()?(exitOf().kick&&!calm.matches?sin(time*15)*D:0):digShake(D);
   legs.forEach((l,i)=>{const[x,y]=toWorld([l.home[0]*(1-.34*D)+sh*(l.group?5:-5),l.home[1]*(1-.2*D)+6*D]);l.t=-1;l.print=null;l.x+=(x-l.x)*e;l.y+=(y-l.y)*e});stepClaws(dt)}

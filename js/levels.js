@@ -57,13 +57,13 @@ function swapScene(){while(jobs.length)jobs.shift()();const n=ready;ready=null;i
   ground.width=0;ground=n.ground;[props,outlines,blocks,zones,things]=n.s;pal=n.pal;dressPage();
   if(n.newLook){for(const s of sea)s.img.width=0;sea=n.sea;wetSand=n.wetSand;P=n.P;bits=n.bits}
   level=n.lv;wipeMarks();startLevel()}
-function startLevel(){const L=LEVELS[level];steps=0;carried=[];wetFeet=0;scared=0;bird=null;rainClock=0;scraps=[];since=0;walker=null;echoes=[];
+function startLevel(){const L=LEVELS[level];steps=loops=lifts=wind=0;windAt=null;carried=[];wetFeet=0;scared=0;bird=null;rainClock=0;scraps=[];since=0;walker=null;echoes=[];
   if(L.kid&&!(dug&&kid.on))placeKid();kid.on=!!L.kid;if(L.hermit)walker={x:-24,y:0,u:0,step:0};
   if(L.echo){const r=rng(2121);for(const rec of pages.slice(0,20)){if(!rec)continue;const all=rec.p.filter(p=>p[5]!=='tail'&&p[5]!=='pit'&&p[5]!=='groove'),n=min(24,all.length),k=r()*9|0;
       /* 每關取一段連續的路，看得出方向 */
       const from=max(0,min(all.length-n,k*12));for(const p of all.slice(from,from+n))echoes.push({x:p[0],y:p[1]*(UH/rec.uh),a:p[2],f:p[3],k:.3,kind:p[5],seed:p[6],s:p[8]||1})}
     for(const p of echoes)press(marksG(),p)}}
 /* 從拓印冊直接挑一關來走 */
-function goLevel(lv){if(rub&&!opening)keepRub();jobs=sceneJobs(lv);ready=null;rub=null;nextLevel=lv;water.a=water.base=0;water.low=LEVELS[lv].low||0;water.wet=0;dug=0;crab.goal=null;swapScene();next('walk');awake=false;
+function goLevel(lv){if(rub&&!opening)keepRub();jobs=sceneJobs(lv);ready=null;rub=null;nextLevel=lv;water.a=water.base=0;water.low=LEVELS[lv].low||0;water.wet=0;dug=0;crab.goal=null;dropTrail();swapScene();next('walk');awake=false;
   const A=area();crab.x=UW/2;crab.y=A.t+(A.b-A.t)*.2;crab.a=crab.vx=crab.vy=crab.va=0;plant();if(LEVELS[lv].kid)placeKid();announce();saveBook()}
 function announce(){const L=LEVELS[level];say(`第 ${level+1} 關　${L.name}`,L.rule,6.5)}

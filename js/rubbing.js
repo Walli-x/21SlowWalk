@@ -3,22 +3,24 @@
    原理和碑拓一樣：紙鋪在沙上拍墨，凸的地方上墨，凹下去的足跡留白。
    螃蟹是第二塊版，用紅色套印，故意沒有對得很準。 */
 const KEY='slow-walk.book.v2';
-let pages=Array(21).fill(null),finale=false;      /* 第幾關就是第幾頁 */
-try{const b=JSON.parse(localStorage.getItem(KEY));if(b&&Array.isArray(b.pages)){pages=pages.map((_,i)=>b.pages[i]||null);level=nextLevel=clamp(b.level|0,0,20);col=hexes(b.col)}}catch(_){}
-function saveBook(){try{localStorage.setItem(KEY,JSON.stringify({level:opening?home:nextLevel,pages,col}))}catch(_){}}   /* 存不了也能繼續玩 */
+let pages=Array(21).fill(null),finale=false,quote=null;      /* 第幾關就是第幾頁；quote：A5 上配的是哪一句 */
+try{const b=JSON.parse(localStorage.getItem(KEY));if(b&&Array.isArray(b.pages)){pages=pages.map((_,i)=>b.pages[i]||null);level=nextLevel=clamp(b.level|0,0,20);col=hexes(b.col);quote=b.quote||null}}catch(_){}
+/* 存不了也能繼續玩；空間滿了就先讓出書架上頁數最少的一本，手上這本優先 */
+function saveBook(){const s=JSON.stringify({level:opening?home:nextLevel,pages,col,quote});for(;;)try{localStorage.setItem(KEY,s);return}catch(_){if(!shelf.length)return;
+  shelf.splice(shelf.indexOf(shelf.reduce((a,b)=>count(b)<count(a)?b:a)),1);try{localStorage.setItem(SHELF,JSON.stringify(shelf))}catch(_){return}}}
 /* 書架：換新的一本時，舊的收在這裡，可以拿回來。放不下就先丟頁數最少的，剛收的那本不丟 */
 const SHELF='slow-walk.shelf.v1',count=b=>b.pages.filter(Boolean).length;
 let shelf=[];try{const s=JSON.parse(localStorage.getItem(SHELF));if(Array.isArray(s))shelf=s.filter(b=>b&&Array.isArray(b.pages))}catch(_){}
-function saveShelf(fresh){for(;;){const s=JSON.stringify(shelf);let ok=shelf.length<=6&&s.length<12e5;if(ok||shelf.length<2)try{localStorage.setItem(SHELF,s);return}catch(_){ok=false}
+function saveShelf(fresh){for(;;){const s=JSON.stringify(shelf);let ok=shelf.length<=6&&s.length<17e5;if(ok||shelf.length<2)try{localStorage.setItem(SHELF,s);return}catch(_){ok=false}
     const old=shelf.filter(b=>b!==fresh);if(!old.length)return;shelf.splice(shelf.indexOf(old.reduce((a,b)=>count(b)<count(a)?b:a)),1)}}
-function openPages(b){col=hexes(b.col);rollP=null;dressPage();hand=buildHand();pages=Array(21).fill(null).map((_,i)=>b.pages[i]||null);thumbs.fill(null);const lv=pages.findLastIndex(Boolean);if(lv<0)thumb.getContext('2d').clearRect(0,0,thumb.width,thumb.height);else showLatest(lv)}
-function freshBook(){if(pages.some(Boolean)){const b={level:home,pages,col:bookCol};shelf.push(b);saveShelf(b)}openPages({pages:[],col:col===bookCol?null:col})}   /* 剛剛才挑的顏色，帶到新的這本 */
+function openPages(b){col=hexes(b.col);quote=b.quote||null;rollP=null;dressPage();hand=buildHand();pages=Array(21).fill(null).map((_,i)=>b.pages[i]||null);thumbs.fill(null);const lv=pages.findLastIndex(Boolean);if(lv<0)thumb.getContext('2d').clearRect(0,0,thumb.width,thumb.height);else showLatest(lv)}
+function freshBook(){if(pages.some(Boolean)){const b={level:home,pages,col:bookCol,quote};shelf.push(b);saveShelf(b)}openPages({pages:[],col:col===bookCol?null:col})}   /* 剛剛才挑的顏色，帶到新的這本 */
 /* 和書架最上面那本對調；一直按就會輪過每一本 */
-function lastBook(){const b=shelf.pop();if(!b)return;let mine=null;if(pages.some(Boolean))shelf.unshift(mine={level,pages,col});openPages(b);saveShelf(mine);goLevel(clamp(b.level|0,0,20))}
+function lastBook(){const b=shelf.pop();if(!b)return;let mine=null;if(pages.some(Boolean))shelf.unshift(mine={level,pages,col,quote});openPages(b);saveShelf(mine);goLevel(clamp(b.level|0,0,20))}
 
 function record(){const y=round(300*seaK-water.low);let kidPose=0;if(LEVELS[level].kid)asKid(()=>{kidPose=getPose()});
   const loose=things.filter(o=>o.k==='stone'||o.k==='pick'&&!o.got).map(o=>moved(bits[o.k==='pick'?'clam':'stone'].pts,o.x,o.y));
-  return{lv:level,...(LEVELS[level].skin?{st:LEVELS[level].skin}:{}),...(col?{col}:{}),x:13,y,w:364,h:round(UH-14-y),uh:round(UH),sk:n2(seaK),seed:seedP()*1e6|0,pose:getPose(),kid:kidPose,c:carried.map(o=>[o.slot,n2(o.a)]),
+  return{lv:level,...(LEVELS[level].skin?{st:LEVELS[level].skin}:{}),...(col?{col}:{}),x:13,y,w:364,h:round(UH-14-y),uh:round(UH),sk:n2(seaK),seed:seedP()*1e6|0,pose:getPose(),kid:kidPose,c:carried.map(o=>[o.slot,n2(o.a)]),m:[loops,lifts],
     p:echoes.concat(prints).map(p=>[n1(p.x),n1(p.y),n2(p.a),p.f,n2(p.k),p.kind,p.seed,p.len?n1(p.len):0,...(p.s&&p.s!==1?[p.s]:[])]),
     o:outlines.concat(loose).map(q=>thin(q,40).map(v=>[round(v[0]),round(v[1])]))}}
 
@@ -60,7 +62,7 @@ function inkSheet(rec,k){const{w,h}=rec,T=inkOf(rec),r=rng(rec.seed+1),g=blankSh
 let rub=null,pad;
 const STAGE={lay:1.1,ink:3.6,look:1.3,away:1};
 /* 下一關：照順序走；走完第二十一關，就回去補還沒走過的 */
-function startRub(){nextLevel=opening?(level+1)%21:level<20?level+1:max(0,pages.findIndex((p,i)=>!p&&i!==level));jobs=[];ready=null;
+function startRub(){dropTrail();nextLevel=opening?(level+1)%21:level<20?level+1:max(0,pages.findIndex((p,i)=>!p&&i!==level));jobs=[];ready=null;
   const rec=record();rub={rec,s:'lay',t:0,shown:blankSheet(rec,K),full:null,row:0};paperSound(1)}
 /* 拓包：包著布的一團棉花，也是紙剪的 */
 function buildPad(){pad=[piece([[-19,2],[-16,-11],[-4,-18],[9,-17],[18,-8],[20,4],[12,15],[-3,18],[-15,13]],'#8C7A5C',{seed:141}),piece([[-9,1],[-7,-7],[1,-10],[8,-6],[9,3],[2,9],[-6,7]],'#A8946F',{seed:142}),piece([[-4,0],[-1,-4],[4,-2],[4,3],[-1,4]],'#6E5E45',{seed:143})]}

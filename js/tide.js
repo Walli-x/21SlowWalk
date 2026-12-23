@@ -80,8 +80,8 @@ function stepTide(dt){const L=LEVELS[level],t=()=>min(1,clock/LAST[phase]);if(ph
   if(phase==='walk'){if(awake)clock+=dt;const q=clock/L.walk,a=walkLevel(L,q);
     if(a>water.a+.01)soak(dt);else water.wet=max(0,water.wet-dt/9);
     water.a=a;if(a>4)wash(dt);
-    /* 沒什麼足跡就不急著漲潮，慢慢等 */
-    if(q>=1&&steps>=12){next('omen');say('潮水要來了','先把足跡拓下來',3)}return}
+    /* 沒什麼足跡就不急著漲潮，慢慢等；正畫到一半，也多等幾秒 */
+    if(q>=1&&steps>=12&&!(drawing()&&finger.down&&clock<L.walk+6)){next('omen');say('潮水要來了','先把足跡拓下來',3)}return}
   if(phase==='rub'){if(stepRub(dt)){next('dig');startDig()}return}
   if(phase==='dig'){if(stepDig(dt))next('rise');return}
   stepWake(dt);
@@ -94,4 +94,4 @@ function stepTide(dt){const L=LEVELS[level],t=()=>min(1,clock/LAST[phase]);if(ph
     /* 水蓋滿的時候，底下換成下一關 */
     if(clock<.25)wash(dt);else if(ready||jobs.length){const was=water.low;swapScene();water.low=LEVELS[level].low||0;water.a+=water.low-was;water.wetAt=water.a;water.base=0}
     if(t()>=1){next('fall');announce()}}
-  else if(phase==='fall'){const q=t();water.a=max(0,(fullTide+water.low)*(1-ease(q))+sin(q*PI*4)*12*sin(PI*q));if(q>=1){water.a=0;awake=finger.down;next('walk');if(finale)playFilm(()=>openScroll(true))}}}
+  else if(phase==='fall'){const q=t();water.a=max(0,(fullTide+water.low)*(1-ease(q))+sin(q*PI*4)*12*sin(PI*q));if(q>=1){water.a=0;awake=finger.down;next('walk');if(finale)playFilm(openCard)}}}

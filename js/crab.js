@@ -31,7 +31,7 @@ function buildCrab(){const[DEEP,RED,MID,BACK]=pal.crab,shell=carapace();
 
 const crab={x:196,y:470,a:0,vx:0,vy:0,va:0,lift:0,leadSide:0,going:false,goal:null};      /* goal：自己要走去的地方，臥沙和縮時用 */
 const finger={down:false,id:null,x:0,y:0};
-const LEAD=76,TOP_SPEED=44;            /* 手指和螃蟹的距離、最快每秒走多少 */
+const LEAD=76,TOP_SPEED=44;            /* 手指和螃蟹的距離、自己走去臥沙時的速度 */
 const T1=25*S,T2=28*S;                     /* 大腿、小腿 */
 const legs=[];
 /* 每側三隻，都往身體兩側伸 */
@@ -53,8 +53,13 @@ function steer(gx,gy,A){for(const o of blocks){const R=o.r+38;let tx=crab.x+gx-o
       open=s=>{const w=way(s),L=max(R,Math.sqrt(max(0,d*d-R*R))),x=crab.x+w[0]*L,y=crab.y+w[1]*L;return x>A.l-6&&x<A.r+6&&y>A.t-6&&y<A.b+6};
     let s=off>0?1:-1;if(!open(s)&&open(-s))s=-s;const w=way(s),n=max(g,26);gx=w[0]*n;gy=w[1]*n;if(d<R){gx-=ox/d*(R-d)*2;gy-=oy/d*(R-d)*2}}
   return[gx,gy]}
-function stepBody(dt){const A=area(),big=unit===1,on=big?zoneAt(crab.x,crab.y):'',top=big?TOP_SPEED*({bar:.66,pool:.82,kelp:1.25}[on]||1)*(phase==='dig'?1.4:1):90;let wx=0,wy=0,wantA=crab.a;
-  const G=crab.goal;if(G||finger.down&&!(big&&scared>0)){
+function stepBody(dt){const A=area(),big=unit===1,on=big?zoneAt(crab.x,crab.y):'',G=crab.goal,led=big&&!G,top=big?(G?TOP_SPEED:QUICK)*({bar:.66,pool:.82,kelp:1.15}[on]||1)*(phase==='dig'?1.4:1):G?90:230;let wx=0,wy=0,wantA=crab.a;
+  if(led){A.l=sideRoom();A.r=UW-A.l;readLine();crab.going=false;const p=!(scared>0)&&line.length>1?lineGoal(dt,hypot(crab.vx,crab.vy)):null;
+    if(p){crab.going=true;let gx=p[0]-crab.x,gy=p[1]-crab.y;if(blocks.length)[gx,gy]=steer(gx,gy,A);const g=hypot(gx,gy)||1;
+      /* 左右軸對準前進方向，永遠轉比較近的那一邊，畫圓時才不會停下來翻身 */
+      const h=atan2(gy,gx);if(g>3)wantA=crab.a+wrap(2*(h-crab.a))/2;
+      const v=min(top,max(5,lineLeft()*2.8))*max(.1,Math.pow(abs(cos(h-crab.a)),2.5));wx=gx/g*v;wy=gy/g*v}countLoop(dt)}
+  else if(G||finger.down){
     const dx=finger.x-crab.x,dy=finger.y-crab.y,d=hypot(dx,dy)||1,lead=clamp(50+(dx>0?UW-finger.x:finger.x),56,LEAD);
     if(G||d>lead){
       let gx=G?G[0]-crab.x:clamp(finger.x-dx/d*lead,A.l,A.r)-crab.x,gy=G?G[1]-crab.y:clamp(finger.y-dy/d*lead,A.t,A.b)-crab.y;if(big&&blocks.length)[gx,gy]=steer(gx,gy,A);const g=hypot(gx,gy);
@@ -68,15 +73,16 @@ function stepBody(dt){const A=area(),big=unit===1,on=big?zoneAt(crab.x,crab.y):'
         if(g<=7&&v<3)crab.going=false;else{wx=gx/g*v;wy=gy/g*v}}}}
   /* 換關時剛好站在障礙物裡：慢慢讓開 */
   if(big)for(const o of blocks){const x=crab.x-o.x,y=crab.y-o.y,d=hypot(x,y);if(d<o.r+26){wx=d?x/d*22:0;wy=d?y/d*22:22}}
-  const e=1-Math.exp(-dt*(on==='kelp'?.9:3.2));                  /* 慣性：慢慢起步，放手後再滑一小段 */
+  const e=1-Math.exp(-dt*(led?on==='kelp'?2.2:crab.going?11:5:big?3.2:6));                  /* 慣性：慢慢起步，放手後再滑一小段 */
   crab.vx+=(wx-crab.vx)*e;crab.vy+=(wy-crab.vy)*e;
-  crab.va+=(clamp((wantA-crab.a)*2.6,-1.1,1.1)-crab.va)*(1-Math.exp(-dt*7));
+  crab.va+=(clamp((wantA-crab.a)*(G?2.6:7),G?-1.1:-3.2,G?1.1:3.2)-crab.va)*(1-Math.exp(-dt*(G?7:16)));
   /* 不要用幾乎看不出來的速度一直爬，不然過幾秒腳會突然補一步 */
   if(!wx&&!wy&&abs(wantA-crab.a)<.02&&hypot(crab.vx,crab.vy)<2&&abs(crab.va)<.03)crab.vx=crab.vy=crab.va=0;
   /* 有踩住的腳快搆不到了，身體就等它換步 */
   const nx=crab.x+crab.vx*dt*3,ny=crab.y+crab.vy*dt*3,na=crab.a+crab.va*dt*3;let hold=1;
-  for(const l of legs)if(l.t<0){const n=stretch(l,na,nx,ny);if(n>stretch(l))hold=min(hold,clamp((REACH-n)/(4*S),0,1))}
-  const go=dt*hold;crab.x=clamp(crab.x+crab.vx*go,A.l,A.r);crab.y=clamp(crab.y+crab.vy*go,A.t,A.b);crab.a+=crab.va*go;
+  for(const l of legs)if(l.t<0){const n=stretch(l,na,nx,ny);if(n>stretch(l))hold=min(hold,clamp((REACH+2-n)/(3*S),0,1))}
+  const go=dt*hold;const X=crab.x+crab.vx*go,push=70*go;crab.x=clamp(X,min(A.l,max(X,crab.x)+push),max(A.r,min(X,crab.x)-push));   /* 貼著邊轉身時慢慢讓開，腳才不會被拖離腳印 */
+  crab.y=clamp(crab.y+crab.vy*go,A.t,A.b);crab.a+=crab.va*go;
   if(abs(crab.a)>PI)crab.a=wrap(crab.a);
   crab.lift+=((finger.down?1:0)-crab.lift)*(1-Math.exp(-dt*9))}
 
@@ -84,16 +90,16 @@ function stepBody(dt){const A=area(),big=unit===1,on=big?zoneAt(crab.x,crab.y):'
 let turn=1;
 function stepLegs(dt){const pace=hypot(crab.vx,crab.vy)+abs(crab.va)*90;
   if(legs.every(l=>l.t<0)){const off=[0,0];
-    for(const l of legs){const[hx,hy]=toWorld(l.home);off[l.group]=max(off[l.group],hypot(l.x-hx,l.y-hy))}
+    for(const l of legs){const[hx,hy]=homeOf(l);off[l.group]=max(off[l.group],hypot(l.x-hx,l.y-hy))}
     /* 走路時兩組輪流；停下來只把歪掉的腳擺回去，擺好就不再動 */
-    const moving=pace>6;if(max(...off)>(moving?6:9)*S){const g=moving?(off[1-turn]>2?1-turn:turn):(off[0]>off[1]?0:1);turn=g;for(const l of legs)if(l.group===g)lift(l,clamp(.2-(pace-50)*.0013,.12,.2),moving)}}
+    const moving=pace>6;if(max(...off)>(moving?6:9)*S){const g=moving?(off[1-turn]>2?1-turn:turn):(off[0]>off[1]?0:1);turn=g;for(const l of legs)if(l.group===g)lift(l,clamp(.2-(pace-40)*.0026,.07,.2),moving)}}
   for(const l of legs){if(l.t<0)continue;if(l.wait>0){l.wait-=dt;continue}
     l.t+=dt/l.swing;const q=min(1,l.t),e=q*q*(3-2*q);l.x=l.fx+(l.tx-l.fx)*e;l.y=l.fy+(l.ty-l.fy)*e;
-    if(q>=1){l.t=-1;land(l)}}}
+    if(q>=1){l.t=-1;const n=stretch(l)/REACH;if(n>1){const h=toWorld(l.hip);l.x=h[0]+(l.x-h[0])/n;l.y=h[1]+(l.y-h[1])/n;l.mate=l.old=null}land(l)}}}
 /* 抬腳時就決定要踩哪裡。已經成對的刻痕就踩進去，只有一條的就踩在旁邊湊成一對 */
 function lift(l,swing,moving){aim(l,swing,moving);drag(l)}
-function aim(l,swing,moving){l.t=0;l.wait=seedP()*.03;l.swing=swing;l.fx=l.x;l.fy=l.y;l.mate=null;l.old=null;
-  const ahead=l.wait+swing*1.85;[l.tx,l.ty]=toWorld(l.home,crab.a+crab.va*ahead,crab.x+crab.vx*ahead,crab.y+crab.vy*ahead);
+function aim(l,swing,moving){l.t=0;l.wait=seedP()*(moving?.012:.03);l.swing=swing;l.fx=l.x;l.fy=l.y;l.mate=null;l.old=null;
+  const ahead=l.wait+swing*1.85;[l.tx,l.ty]=homeOf(l,ahead);
   if(!moving||unit!==1)return;
   let best=null,near=10*S;for(let i=max(0,prints.length-400);i<prints.length;i++){const p=prints[i],d=hypot(p.x-l.tx,p.y-l.ty);if(!STEP(p.kind)||p.s<.8)continue;
     if(hypot(p.x-l.fx,p.y-l.fy)<11*S)continue;   /* 不要踩回自己剛離開的地方 */

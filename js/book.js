@@ -11,13 +11,13 @@ const sheetFor=(lv,k)=>pages[lv]?inkSheet(pages[lv],k):blankSheet(blankRec(lv),k
 const cells=LEVELS.map((L,i)=>{const b=document.createElement('button'),c=document.createElement('canvas'),s=document.createElement('span');b.type='button';b.className='cell';s.textContent=`${i+1} ${L.name}`;b.append(c,s);b.addEventListener('click',()=>turnTo(i));grid.append(b);return{b,c}});
 const copyOf=(t,c=document.createElement('canvas'))=>{c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);return c};
 const thumbOf=i=>thumbs[i]||(thumbs[i]=shrink(sheetFor(i,.6)));
-const PARTS={grid:['grid','extras'],spread:['spread'],roll:['roll','rollNav'],shot:['shot']};
+const PARTS={grid:['grid','extras'],spread:['spread'],roll:['roll','rollNav'],shot:['shot'],card:['card','cardNav']};
 /* 換看總覽、單頁、長卷或圖片 */
-function view(name){viewer.hidden=false;finger.down=false;finale=false;if(name!=='roll')closeRoll();for(const k in PARTS)for(const id of PARTS[k])$(id).hidden=k!==name;$('allTag').hidden=name==='grid';$('shelfTag').hidden=name!=='grid'||!shelf.length;leaf={grid:-1,spread:0,roll:-2,shot:-3}[name]}
+function view(name){viewer.hidden=false;finger.down=false;finale=false;if(name!=='roll')closeRoll();if(name!=='card')closeCard();for(const k in PARTS)for(const id of PARTS[k])$(id).hidden=k!==name;$('allTag').hidden=name==='grid';$('shelfTag').hidden=name!=='grid'||!shelf.length;leaf={grid:-1,spread:0,roll:-2,shot:-3,card:-4}[name]}
 function openBook(){paperSound(.7);showGrid()}
 function showGrid(){view('grid');const n=pages.filter(Boolean).length;
   $('title').textContent='拓印冊';$('rule').textContent=n===21?'二十一張都在這裡了':n?`拓好 ${n} 張，點一張放大看`:'走完一關，就會多一張';
-  cells.forEach(({b},i)=>{b.setAttribute('aria-label',`第 ${i+1} 關 ${LEVELS[i].name}${pages[i]?'':'，還沒走過'}`);b.classList.toggle('now',i===level)});
+  $('cardBtn').disabled=!n;cells.forEach(({b},i)=>{b.setAttribute('aria-label',`第 ${i+1} 關 ${LEVELS[i].name}${pages[i]?'':'，還沒走過'}`);b.classList.toggle('now',i===level)});
   /* 一次畫一格，打開時才不會停住 */
   clearTimeout(filling);let i=0;const go=()=>{if(viewer.hidden||leaf!==-1)return;copyOf(thumbOf(i),cells[i].c);if(++i<21)filling=setTimeout(go,10)};go()}
 function turnTo(lv,dir=0){if(lv<0||lv>20)return;view('spread');leaf=lv;clearTimeout(filling);paperSound(.6);
@@ -27,7 +27,7 @@ function turnTo(lv,dir=0){if(lv<0||lv>20)return;view('spread');leaf=lv;clearTime
   const c=copyOf(thumbOf(lv));show(c);
   if(dir&&!calm.matches&&c.animate)c.animate([{transform:`translateX(${dir*46}px) rotate(${dir*3}deg)`,opacity:.2},{transform:'rotate(-.6deg)',opacity:1}],{duration:240,easing:'ease-out'});
   setTimeout(()=>{if(leaf===lv&&!viewer.hidden)show(sheetFor(lv,k*min(devicePixelRatio||1,3)))},dir?270:40)}
-function closeBook(){viewer.hidden=true;leaf=-1;page.replaceChildren();$('shot').replaceChildren();closeRoll();wake()}
+function closeBook(){viewer.hidden=true;leaf=-1;page.replaceChildren();$('shot').replaceChildren();closeRoll();closeCard();wake()}
 $('bookBtn').addEventListener('click',openBook);
 $('closeBtn').addEventListener('click',closeBook);
 $('allBtn').addEventListener('click',showGrid);

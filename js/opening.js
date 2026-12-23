@@ -7,13 +7,13 @@ let opening=false,home=0,idle=0,hand=null;        /* home：觀眾自己走到�
 const IDLE=60,openUi=$('opening'),goBtn=$('goBtn'),freshTag=$('freshTag');
 const ghost={x:0,y:0,t:0,lv:-1,path:[],j:0,stay:0,press:0,away:1};
 
-function labelOpening(){const n=pages.filter(Boolean).length;goBtn.textContent=n===21?'看走完的長卷':n||home?`接著走第 ${home+1} 關`:'開始走';freshTag.hidden=!(n||home)}
+function labelOpening(){const n=pages.filter(Boolean).length;goBtn.textContent=n===21?'看我的那張 A5':n||home?`接著走第 ${home+1} 關`:'開始走';freshTag.hidden=!(n||home)}
 function raiseOpening(){opening=true;idle=0;bookCol=col;ghost.lv=-1;ghost.away=1;labelOpening();document.body.classList.add('opening');openUi.classList.remove('gone');hush()}
 /* 網頁剛打開：示範從第一關開始，觀眾走到哪一關先記著 */
 function firstOpening(){home=level;level=nextLevel=0;raiseOpening()}
 function showOpening(){if(opening||film||!ground)return;if(rub)keepRub();home=phase==='walk'||phase==='omen'?level:nextLevel;closeBook();raiseOpening();goLevel(0)}
 function leaveOpening(lv){closeTint();opening=false;idle=0;finger.down=false;document.body.classList.remove('opening');openUi.classList.add('gone');goLevel(lv)}
-goBtn.addEventListener('click',()=>{if(!opening)return;const all=pages.every(Boolean);leaveOpening(home);if(all)openScroll(true)});
+goBtn.addEventListener('click',()=>{if(!opening)return;const all=pages.every(Boolean);leaveOpening(home);if(all)openCard()});
 $('freshBtn').addEventListener('click',()=>{if(!opening)return;freshBook();leaveOpening(0)});
 $('homeBtn').addEventListener('click',showOpening);
 
