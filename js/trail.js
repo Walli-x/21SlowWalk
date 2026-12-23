@@ -2,7 +2,7 @@
 /* ---------- 手指畫的線 ----------
    螃蟹不是朝著手指直直追，而是照著手指畫過的線一路走：畫圓就走圓，畫多快牠就跟多快（跟不上就慢一點走完）。
    line 的每一點是 [x, y, 從頭算起多長]，lineAt 是螃蟹走到哪裡。手指放開，剩下的線會走完。 */
-let loops=0,lifts=0,wind=0,windAt=null;     /* 這一關繞了幾圈、放手幾次，印 A5 的時候會寫上去 */
+let loops=0,lifts=0,way=[];     /* 這一關繞了幾圈、放手幾次，印 A5 的時候會寫上去 */
 let line=[],lineAt=0,lineOn=false,lineRest=true,lineStill=0;
 const QUICK=118,AHEAD=1000;               /* 最快每秒走多少；線最多留多長還沒走 */
 const lineEnd=()=>line.length?line[line.length-1][2]:0;
@@ -45,8 +45,10 @@ function homeOf(l,t=0){const a=crab.a+crab.va*t,x=crab.x+crab.vx*t,y=crab.y+crab
   const p=lineAtS(s),n=lineAtS(s+7),m=lineAtS(s-7),d=hypot(n[0]-m[0],n[1]-m[1])||1,ux=(n[0]-m[0])/d*sg,uy=(n[1]-m[1])/d*sg,k=l.home[1]*S;
   let X=base[0]+(p[0]-uy*k-base[0])*w,Y=base[1]+(p[1]+ux*k-base[1])*w;
   const h=toWorld(l.hip,a,x,y),r=hypot(X-h[0],Y-h[1])||1,c=clamp(r,17*S,50*S)/r;return[h[0]+(X-h[0])*c,h[1]+(Y-h[1])*c]}
-/* 方向累積轉了一整圈就算繞一圈；走遠了，之前轉的慢慢不算 */
-function countLoop(dt){const v=hypot(crab.vx,crab.vy);if(v<9)return;const h=atan2(crab.vy,crab.vx);if(windAt!==null)wind=wind*Math.exp(-v*dt/900)+wrap(h-windAt);windAt=h;if(abs(wind)>5.3){loops++;wind=0}}
+/* 走回剛才經過的地方，而且這一路方向大約轉了一整圈，就算繞了一圈 */
+function countLoop(){const l=way[way.length-1];if(!l){way.push([crab.x,crab.y,0,0,null]);return}const dx=crab.x-l[0],dy=crab.y-l[1],d=hypot(dx,dy);if(d<8)return;
+  const h=atan2(dy,dx),s=l[2]+d,w=l[3]+(l[4]===null?0:wrap(h-l[4]));for(const p of way){const n=s-p[2];if(n<150)break;if(n<1500&&hypot(p[0]-crab.x,p[1]-crab.y)<42&&abs(w-p[3])>4.7&&abs(w-p[3])<8){loops++;way=[];break}}
+  way.push([crab.x,crab.y,s,w,h]);if(way.length>190)way.shift()}
 /* 還沒走到的線，在沙上點出一排小凹痕，手指一動就看得到 */
 function drawLine(g){if(!drawing()||opening&&calm.matches)return;const end=lineEnd()-(finger.down?20:0);g.save();for(let s=ceil((lineAt+46)/13)*13;s<end;s+=13){const p=lineAtS(s),k=2.3+.7*sin(s*1.7);
     g.globalAlpha=.75;g.fillStyle=pal.mark[2];g.beginPath();g.ellipse(p[0]+.9,p[1]+1.2,k,k*.8,0,0,7);g.fill();g.globalAlpha=.8;g.fillStyle=pal.mark[0];g.beginPath();g.ellipse(p[0],p[1],k,k*.74,.4,0,7);g.fill()}g.restore()}

@@ -57,7 +57,7 @@ function swapScene(){while(jobs.length)jobs.shift()();const n=ready;ready=null;i
   ground.width=0;ground=n.ground;[props,outlines,blocks,zones,things]=n.s;pal=n.pal;dressPage();
   if(n.newLook){for(const s of sea)s.img.width=0;sea=n.sea;wetSand=n.wetSand;P=n.P;bits=n.bits}
   level=n.lv;wipeMarks();startLevel()}
-function startLevel(){const L=LEVELS[level];steps=loops=lifts=wind=0;windAt=null;carried=[];wetFeet=0;scared=0;bird=null;rainClock=0;scraps=[];since=0;walker=null;echoes=[];
+function startLevel(){const L=LEVELS[level];steps=loops=lifts=0;way=[];carried=[];wetFeet=0;scared=0;bird=null;rainClock=0;scraps=[];since=0;walker=null;echoes=[];
   if(L.kid&&!(dug&&kid.on))placeKid();kid.on=!!L.kid;if(L.hermit)walker={x:-24,y:0,u:0,step:0};
   if(L.echo){const r=rng(2121);for(const rec of pages.slice(0,20)){if(!rec)continue;const all=rec.p.filter(p=>p[5]!=='tail'&&p[5]!=='pit'&&p[5]!=='groove'),n=min(24,all.length),k=r()*9|0;
       /* 每關取一段連續的路，看得出方向 */

@@ -58,7 +58,7 @@ function stepBody(dt){const A=area(),big=unit===1,on=big?zoneAt(crab.x,crab.y):'
     if(p){crab.going=true;let gx=p[0]-crab.x,gy=p[1]-crab.y;if(blocks.length)[gx,gy]=steer(gx,gy,A);const g=hypot(gx,gy)||1;
       /* 左右軸對準前進方向，永遠轉比較近的那一邊，畫圓時才不會停下來翻身 */
       const h=atan2(gy,gx);if(g>3)wantA=crab.a+wrap(2*(h-crab.a))/2;
-      const v=min(top,max(5,lineLeft()*2.8))*max(.1,Math.pow(abs(cos(h-crab.a)),2.5));wx=gx/g*v;wy=gy/g*v}countLoop(dt)}
+      const v=min(top,max(5,lineLeft()*2.8))*max(.1,Math.pow(abs(cos(h-crab.a)),2.5));wx=gx/g*v;wy=gy/g*v}countLoop()}
   else if(G||finger.down){
     const dx=finger.x-crab.x,dy=finger.y-crab.y,d=hypot(dx,dy)||1,lead=clamp(50+(dx>0?UW-finger.x:finger.x),56,LEAD);
     if(G||d>lead){
